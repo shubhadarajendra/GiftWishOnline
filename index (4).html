@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hide a New Year wish</title>
+<style>
+body{font-family:sans-serif;background:#10102a;color:#fff;max-width:420px;margin:auto;padding:16px;text-align:center}
+button,textarea{width:100%;box-sizing:border-box;font-size:18px;padding:16px;margin:6px 0;border:3px solid transparent;border-radius:12px}
+.on{border-color:#fff;font-weight:bold}
+</style>
+<h2>Hide a New Year wish</h2>
+<button class="box" style="background:#ff6b6b">Red box</button>
+<button class="box" style="background:#ffe066">Yellow box</button>
+<button class="box" style="background:#69db7c">Green box</button>
+<textarea id="m" rows="4" maxlength="200" placeholder="Write your wish"></textarea>
+<button id="go">Save in the box</button>
+<p id="s"></p>
+<script>
+// Paste your database address here, with no slash at the end
+const DB = 'https://giftwishonline-default-rtdb.europe-west1.firebasedatabase.app/';
+const room = new URLSearchParams(location.hash.slice(1)).get('room');
+let box = -1;
+const boxes = document.querySelectorAll('.box');
+boxes.forEach((b, i) => b.onclick = () => {
+  box = i;
+  boxes.forEach(x => x.classList.toggle('on', x === b));
+});
+go.onclick = async () => {
+  if (!room) { s.textContent = 'This link is missing the room code'; return; }
+  if (box < 0 || !m.value.trim()) { s.textContent = 'Choose a box and write a wish'; return; }
+  s.textContent = 'Saving...';
+  try {
+    const r = await fetch(`${DB}/rooms/${encodeURIComponent(room)}.json`, {
+      method: 'PUT',
+      body: JSON.stringify({ box, msg: m.value.trim(), id: Date.now() })
+    });
+    s.textContent = r.ok ? 'Saved! Now let them guess.' : 'Not saved. Check the link and rules.';
+  } catch (e) {
+    s.textContent = 'No connection. Try again.';
+  }
+};
+</script>
